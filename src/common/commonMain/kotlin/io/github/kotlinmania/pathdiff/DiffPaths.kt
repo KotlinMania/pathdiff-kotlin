@@ -13,6 +13,9 @@
 
 package io.github.kotlinmania.pathdiff
 
+import io.github.kotlinmania.io.files.Path
+import io.github.kotlinmania.rustlang.core.slice.isEmpty as sliceIsEmpty
+
 internal sealed class Component {
     data class Prefix(
         val prefix: String,
@@ -62,7 +65,7 @@ internal fun String.pathComponents(): List<Component> {
     for (seg in rest.split('/', '\\')) {
         if (seg.isEmpty()) continue
         when (seg) {
-            "." -> if (result.isEmpty()) result.add(Component.CurDir)
+            "." -> if (result.sliceIsEmpty()) result.add(Component.CurDir)
             ".." -> result.add(Component.ParentDir)
             else -> result.add(Component.Normal(seg))
         }
@@ -73,7 +76,11 @@ internal fun String.pathComponents(): List<Component> {
 internal fun List<Component>.toPathString(): String {
     val sb = StringBuilder()
     for (c in this) {
-        if (sb.isNotEmpty() && sb.last() != '/' && !(sb.endsWith(':') && c is Component.RootDir)) sb.append('/')
+        val needsSeparator =
+            sb.isNotEmpty() &&
+                sb.last() != '/' &&
+                !(sb.endsWith(':') && c is Component.RootDir)
+        if (needsSeparator) sb.append('/')
         sb.append(c.asString())
     }
     return sb.toString()
@@ -95,8 +102,7 @@ internal fun <T> Iterator<T>.nextOrNull(): T? = if (hasNext()) next() else null
  * assertEquals("../foo/bar", diffPaths("/foo/bar", "/baz"))
  * assertEquals("../foo", diffPaths("foo", "bar"))
  *
- * assertEquals("baz", diffPaths("/foo/bar/baz", "/foo/bar"))
- * assertEquals("baz", diffPaths("/foo/bar/baz", "/foo/bar"))
+ * assertEquals(Path("baz"), diffPaths(Path("/foo/bar/baz"), Path("/foo/bar")))
  * ```
  */
 public fun diffPaths(path: String, base: String): String? {
@@ -110,7 +116,7 @@ public fun diffPaths(path: String, base: String): String? {
     val ita = path.pathComponents().iterator()
     val itb = base.pathComponents().iterator()
     val comps = mutableListOf<Component>()
-    loop@ while (true) {
+    while (true) {
         val a = ita.nextOrNull()
         val b = itb.nextOrNull()
         if (a == null && b == null) break
@@ -124,7 +130,7 @@ public fun diffPaths(path: String, base: String): String? {
             continue
         }
         when {
-            comps.isEmpty() && a == b -> {
+            comps.sliceIsEmpty() && a == b -> {
             }
 
             b == Component.CurDir -> {
@@ -149,3 +155,21 @@ public fun diffPaths(path: String, base: String): String? {
     }
     return comps.toPathString()
 }
+
+/**
+ * Construct a relative [Path] from a provided [base] directory [Path] to the provided [path].
+ */
+public fun diffPaths(path: Path, base: Path): Path? =
+    diffPaths(path.toString(), base.toString())?.let { Path(it) }
+
+/**
+ * Construct a relative [Path] from a provided [base] directory string to the provided [path].
+ */
+public fun diffPaths(path: Path, base: String): Path? =
+    diffPaths(path.toString(), base)?.let { Path(it) }
+
+/**
+ * Construct a relative [Path] from a provided [base] directory [Path] to the provided [path] string.
+ */
+public fun diffPaths(path: String, base: Path): Path? =
+    diffPaths(path, base.toString())?.let { Path(it) }
