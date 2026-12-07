@@ -10,7 +10,7 @@ This is a Kotlin Multiplatform line-by-line transliteration port of [`Manisheart
 
 ### Porting status
 
-This is a **completed port** of `Manishearth/pathdiff` to Kotlin Multiplatform (`diffPaths` and `diffUtf8Paths` in `io.github.kotlinmania.pathdiff`), matching upstream `src/lib.rs` across all 17 retained KMP targets with zero external runtime dependencies.
+This is a **completed port** of `Manishearth/pathdiff` to Kotlin Multiplatform (`diffPaths` and `diffUtf8Paths` in `io.github.kotlinmania.pathdiff`), matching upstream `src/lib.rs` across all 17 retained KMP targets (powered by `km-io` and `rust-lang-kotlin`).
 
 ---
 
@@ -20,7 +20,7 @@ This is a **completed port** of `Manishearth/pathdiff` to Kotlin Multiplatform (
 
 ```kotlin
 dependencies {
-    implementation("io.github.kotlinmania:pathdiff-kotlin:0.1.1")
+    implementation("io.github.kotlinmania:pathdiff-kotlin:0.1.2")
 }
 ```
 
