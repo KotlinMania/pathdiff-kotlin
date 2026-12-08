@@ -13,6 +13,8 @@
 
 package io.github.kotlinmania.pathdiff
 
+import io.github.kotlinmania.io.files.Path
+
 /**
  * Construct a relative UTF-8 path from a provided base directory path to the provided path.
  *
@@ -29,8 +31,22 @@ package io.github.kotlinmania.pathdiff
  * assertEquals("../foo/bar", diffUtf8Paths("/foo/bar", "/baz"))
  * assertEquals("../foo", diffUtf8Paths("foo", "bar"))
  *
- * assertEquals("baz", diffUtf8Paths("/foo/bar/baz", "/foo/bar"))
- * assertEquals("baz", diffUtf8Paths("/foo/bar/baz", "/foo/bar"))
+ * assertEquals(Path("baz"), diffUtf8Paths(Path("/foo/bar/baz"), Path("/foo/bar")))
  * ```
  */
 public fun diffUtf8Paths(path: String, base: String): String? = diffPaths(path, base)
+
+/**
+ * Construct a relative UTF-8 [Path] from a provided [base] directory [Path] to the provided [path].
+ */
+public fun diffUtf8Paths(path: Path, base: Path): Path? = diffPaths(path, base)
+
+/**
+ * Construct a relative UTF-8 [Path] from a provided [base] directory string to the provided [path].
+ */
+public fun diffUtf8Paths(path: Path, base: String): Path? = diffPaths(path, base)
+
+/**
+ * Construct a relative UTF-8 [Path] from a provided [base] directory [Path] to the provided [path] string.
+ */
+public fun diffUtf8Paths(path: String, base: Path): Path? = diffPaths(path, base)

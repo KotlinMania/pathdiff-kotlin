@@ -1,5 +1,6 @@
 package io.github.kotlinmania.pathdiff
 
+import io.github.kotlinmania.io.files.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -14,6 +15,20 @@ internal fun assertDiffPaths(
     assertEquals(expected, diffUtf8Paths(path, base))
 }
 
+internal fun assertDiffKmPaths(
+    path: String,
+    base: String,
+    expected: String?,
+) {
+    val expectedPath = expected?.let { Path(it) }
+    assertEquals(expectedPath, diffPaths(Path(path), Path(base)))
+    assertEquals(expectedPath, diffPaths(Path(path), base))
+    assertEquals(expectedPath, diffPaths(path, Path(base)))
+    assertEquals(expectedPath, diffUtf8Paths(Path(path), Path(base)))
+    assertEquals(expectedPath, diffUtf8Paths(Path(path), base))
+    assertEquals(expectedPath, diffUtf8Paths(path, Path(base)))
+}
+
 class DiffPathsTest {
     @Test
     fun testAbsolute() {
@@ -21,6 +36,11 @@ class DiffPathsTest {
         assertDiffPaths(abs("foo"), "bar", abs("foo"))
         assertDiffPaths("foo", abs("bar"), null)
         assertDiffPaths("foo", "bar", "../foo")
+
+        assertDiffKmPaths(abs("foo"), abs("bar"), "../foo")
+        assertDiffKmPaths(abs("foo"), "bar", abs("foo"))
+        assertDiffKmPaths("foo", abs("bar"), null)
+        assertDiffKmPaths("foo", "bar", "../foo")
     }
 
     @Test
@@ -42,6 +62,15 @@ class DiffPathsTest {
         assertDiffPaths("/foo/bar", "baz", "/foo/bar")
         assertDiffPaths("/foo/bar", "/baz", "../foo/bar")
         assertDiffPaths("foo", "bar", "../foo")
+
+        assertDiffKmPaths("/foo/bar", "/foo/bar/baz", "..")
+        assertDiffKmPaths("/foo/bar/baz", "/foo/bar", "baz")
+        assertDiffKmPaths("/foo/bar/quux", "/foo/bar/baz", "../quux")
+        assertDiffKmPaths("/foo/bar/baz", "/foo/bar/quux", "../baz")
+        assertDiffKmPaths("/foo/bar", "/foo/bar/quux", "..")
+        assertDiffKmPaths("/foo/bar", "baz", "/foo/bar")
+        assertDiffKmPaths("/foo/bar", "/baz", "../foo/bar")
+        assertDiffKmPaths("foo", "bar", "../foo")
     }
 
     @Test
@@ -54,12 +83,23 @@ class DiffPathsTest {
 
         assertDiffPaths("../foo/bar/baz", "../foo/bar/baz", "")
         assertDiffPaths("foo/bar/baz", "foo/bar/baz", "")
+
+        assertDiffKmPaths(".", ".", "")
+        assertDiffKmPaths("../foo", "../foo", "")
+        assertDiffKmPaths("./foo", "./foo", "")
+        assertDiffKmPaths("/foo", "/foo", "")
+        assertDiffKmPaths("foo", "foo", "")
+        assertDiffKmPaths("../foo/bar/baz", "../foo/bar/baz", "")
+        assertDiffKmPaths("foo/bar/baz", "foo/bar/baz", "")
     }
 
     @Test
     fun testSubset() {
         assertDiffPaths("foo", "fo", "../foo")
         assertDiffPaths("fo", "foo", "../fo")
+
+        assertDiffKmPaths("foo", "fo", "../foo")
+        assertDiffKmPaths("fo", "foo", "../fo")
     }
 
     @Test
@@ -67,6 +107,10 @@ class DiffPathsTest {
         assertDiffPaths("", "", "")
         assertDiffPaths("foo", "", "foo")
         assertDiffPaths("", "foo", "..")
+
+        assertDiffKmPaths("", "", "")
+        assertDiffKmPaths("foo", "", "foo")
+        assertDiffKmPaths("", "foo", "..")
     }
 
     @Test
@@ -88,6 +132,13 @@ class DiffPathsTest {
         assertDiffPaths("foo/bar/baz", "foo/", "bar/baz")
         assertDiffPaths("foo/bar/baz", "foo/bar/", "baz")
         assertDiffPaths("foo/bar/baz", "foo/bar/baz", "")
+
+        assertDiffKmPaths("../foo", "../bar", "../foo")
+        assertDiffKmPaths("../foo", "../foo/bar/baz", "../..")
+        assertDiffKmPaths("../foo/bar/baz", "../foo", "bar/baz")
+        assertDiffKmPaths("foo/bar/baz", "foo", "bar/baz")
+        assertDiffKmPaths("foo/bar/baz", "foo/bar", "baz")
+        assertDiffKmPaths("foo/bar/baz/", "foo/bar/", "baz")
     }
 
     @Test
@@ -95,6 +146,10 @@ class DiffPathsTest {
         assertDiffPaths(".", "foo", "../.")
         assertDiffPaths("foo", ".", "foo")
         assertDiffPaths("/foo", "/.", "foo")
+
+        assertDiffKmPaths(".", "foo", "../.")
+        assertDiffKmPaths("foo", ".", "foo")
+        assertDiffKmPaths("/foo", "/.", "foo")
     }
 
     @Test
@@ -103,5 +158,10 @@ class DiffPathsTest {
         assertDiffPaths("foo/bar", "foo/../baz", null)
         assertDiffPaths("/", "/foo", "..")
         assertDiffPaths("/foo", "/", "foo")
+
+        assertDiffKmPaths("foo", "../bar", null)
+        assertDiffKmPaths("foo/bar", "foo/../baz", null)
+        assertDiffKmPaths("/", "/foo", "..")
+        assertDiffKmPaths("/foo", "/", "foo")
     }
 }
